@@ -12,7 +12,7 @@ A ~5.5-week loop drive from San Diego up to Hyder, Alaska and back down to San F
 
 | File | What it is |
 |---|---|
-| [`index.html`](./index.html) | Interactive map of every stop — click a pin for drive times, nights, photos, and things to do. Route lines follow actual roads. Published via GitHub Pages. |
+| [`index.html`](./index.html) | Interactive Google Map of every stop — click a pin for drive times, nights, photos, and things to do. Route lines and per-leg drive times/distances are computed live by the Google Directions service (needs an API key, see below). |
 | [`itinerary.html`](./itinerary.html) | Full day-by-day table with dates, drive times, and mileage |
 | [`calendar.html`](./calendar.html) | Month-grid calendar view — one square per day, color-coded by stop type |
 | [`itinerary.md`](./itinerary.md) | Same day-by-day schedule as `itinerary.html`, in Markdown |
@@ -35,6 +35,20 @@ Once GitHub Pages is enabled on this repo (Settings → Pages → source: main, 
 ```
 https://zahickey.github.io/pnw_trip/
 ```
+
+## Google Maps API key (one-time setup for the map)
+
+The map page is built on the Google Maps JavaScript API and computes the route's actual driving times and distances with the Google Directions service (two chained requests, split at the Hyder turnaround, since the 29-stop loop exceeds Google's 25-waypoint-per-request cap). Until a key is pasted in, the page shows setup instructions instead of the map.
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create (or pick) a project. Billing must be enabled — Google's free monthly usage tier comfortably covers a personal trip page.
+2. Enable **Maps JavaScript API** and **Directions API** (APIs & Services → Library).
+3. Create an API key (APIs & Services → Credentials → Create credentials → API key).
+4. Restrict the key (recommended, since it ships in the public page): Application restrictions → HTTP referrers → add `https://zahickey.github.io/*` and, for local testing, `http://localhost:*`.
+5. Paste the key into `index.html` at the `GOOGLE_MAPS_API_KEY` constant near the top of the script.
+
+Local testing: run `python3 -m http.server` in the repo and open `http://localhost:8000` — referrer-restricted keys don't work from `file://` URLs.
+
+Fallbacks built into the page: if the key is missing/rejected you get the setup card; if the map loads but Directions fails, the route falls back to OSRM road lines with the saved estimates, so the page never shows nothing.
 
 ## Open logistics to confirm before departure
 
