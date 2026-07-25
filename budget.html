@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget — San Diego → Alaska → SF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment:#EDE7D6;
+    --ink:#22301F;
+    --forest-dark:#1F3324;
+    --rust:#C1502E;
+    --teal:#3B6E7E;
+    --grey:#8A8272;
+    --card-bg:#FBF8EF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;font-family:'Source Serif 4', serif;background:var(--parchment);color:var(--ink);}
+
+  header{
+    height:88px; background:var(--forest-dark); color:var(--parchment);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px; border-bottom:3px solid var(--rust);
+  }
+  header .title-block h1{
+    font-family:'Oswald', sans-serif; font-weight:700; font-size:22px;
+    letter-spacing:0.03em; text-transform:uppercase; margin:0; line-height:1.15;
+  }
+  header .title-block p{
+    margin:2px 0 0 0; font-size:13px; color:#C9C2A8;
+    font-family:'Source Serif 4', serif; font-style:italic;
+  }
+  nav.tabs{ display:flex; gap:6px; }
+  nav.tabs a{
+    font-family:'Oswald', sans-serif; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    color:#C9C2A8; text-decoration:none; padding:8px 14px; border-radius:4px 4px 0 0;
+  }
+  nav.tabs a.active{ background:var(--parchment); color:var(--forest-dark); font-weight:600; }
+  nav.tabs a:not(.active):hover{ background:rgba(255,255,255,0.08); color:var(--parchment); }
+
+  main{ max-width:1150px; margin:0 auto; padding:28px 24px 60px; }
+
+  .controls{
+    display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;
+    background:var(--card-bg); border-radius:6px; box-shadow:0 3px 14px rgba(0,0,0,0.12);
+    padding:16px 18px; margin-bottom:20px;
+  }
+  .controls label{
+    display:flex; flex-direction:column; gap:4px;
+    font-family:'Oswald', sans-serif; font-size:10px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--grey);
+  }
+  .controls input, .controls select{
+    font-family:'Oswald', sans-serif; font-size:14px; color:var(--forest-dark);
+    border:1px solid #D8CFB4; border-radius:4px; background:#fff; padding:6px 8px; width:110px;
+  }
+  .controls select{ width:230px; }
+  .controls button{
+    font-family:'Oswald', sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
+    background:none; border:1px solid var(--grey); color:var(--grey); border-radius:4px;
+    padding:8px 12px; cursor:pointer;
+  }
+  .controls button:hover{ border-color:var(--rust); color:var(--rust); }
+
+  .summary{ display:flex; flex-wrap:wrap; gap:14px; margin-bottom:20px; }
+  .tile{
+    flex:1 1 150px; background:var(--card-bg); border-radius:6px; padding:14px 16px;
+    box-shadow:0 3px 14px rgba(0,0,0,0.12); border-top:3px solid var(--teal);
+  }
+  .tile .num{ font-family:'Oswald', sans-serif; font-size:26px; font-weight:600; color:var(--forest-dark); }
+  .tile .lbl{ font-family:'Oswald', sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--grey); margin-top:2px; }
+  .tile.total{ border-top-color:var(--rust); }
+  .tile.goal-over .num{ color:var(--rust); }
+  .tile.goal-under .num{ color:var(--forest-dark); }
+
+  .breakdown{
+    background:var(--card-bg); border-radius:6px; box-shadow:0 3px 14px rgba(0,0,0,0.12);
+    padding:14px 18px; margin-bottom:20px; font-size:14px;
+  }
+  .breakdown span{ margin-right:18px; white-space:nowrap; }
+  .breakdown b{ font-family:'Oswald', sans-serif; color:var(--forest-dark); }
+
+  table{ width:100%; border-collapse:collapse; background:var(--card-bg); box-shadow:0 3px 14px rgba(0,0,0,0.12); border-radius:6px; overflow:hidden; }
+  thead th{
+    font-family:'Oswald', sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.08em;
+    background:var(--forest-dark); color:var(--parchment); text-align:right; padding:10px 12px;
+  }
+  thead th:first-child{ text-align:left; }
+  tbody td{ padding:9px 12px; font-size:14px; border-bottom:1px solid #E3DBC2; text-align:right; font-family:'Oswald', sans-serif; color:var(--ink); }
+  tbody td:first-child{ text-align:left; font-weight:600; color:var(--forest-dark); }
+  tbody td .idx{ color:var(--rust); margin-right:6px; }
+  tbody tr:nth-child(even){ background:#F4EFDD; }
+  tbody tr.skipped{ opacity:0.38; }
+  tbody td input{
+    width:64px; text-align:right; font-family:'Oswald', sans-serif; font-size:13px;
+    border:1px solid #D8CFB4; border-radius:3px; background:#fff; padding:3px 5px; color:var(--forest-dark);
+  }
+  tfoot td{
+    padding:11px 12px; font-family:'Oswald', sans-serif; font-weight:600; font-size:14px;
+    background:#E8E0C8; color:var(--forest-dark); text-align:right;
+  }
+  tfoot td:first-child{ text-align:left; }
+
+  .note{ font-size:13px; color:var(--grey); font-style:italic; margin-top:14px; line-height:1.5; }
+
+  @media (max-width:800px){
+    header{ height:auto; padding:12px 16px; flex-direction:column; align-items:flex-start; gap:8px; }
+    .table-wrap{ overflow-x:auto; }
+    table{ min-width:820px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>San Diego → Alaska → SF</h1>
+    <p>The big loop — Jul 22 to Aug 30, 2026</p>
+  </div>
+  <nav class="tabs">
+    <a href="index.html">Map</a>
+    <a href="itinerary.html">Itinerary</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="budget.html" class="active">Budget</a>
+  </nav>
+</header>
+
+<main>
+  <div class="controls">
+    <label>Budget from
+      <select id="from-stop"></select>
+    </label>
+    <label>MPG (loaded)
+      <input type="number" id="mpg" step="0.5">
+    </label>
+    <label>USD per CAD
+      <input type="number" id="fx" step="0.01">
+    </label>
+    <label>Contingency %
+      <input type="number" id="cont" step="1">
+    </label>
+    <label>Goal $/person/mo
+      <input type="number" id="goal" step="50">
+    </label>
+    <label>People
+      <input type="number" id="people" step="1" min="1">
+    </label>
+    <label>Local driving mi
+      <input type="number" id="localmi" step="10">
+    </label>
+    <label>Fixed costs $
+      <input type="number" id="fixed" step="10" title="Parks Canada fees ~$33, propane ~$60, showers/laundry ~$80, climbing consumables ~$40, misc ~$100">
+    </label>
+    <button id="reset">Reset edits</button>
+  </div>
+
+  <div class="summary" id="summary"></div>
+  <div class="breakdown" id="breakdown"></div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Stop</th><th>Nights</th><th>Mi → next</th><th>$/gal</th>
+        <th>Fuel $</th><th>Camp $/nt</th><th>Camp $</th><th>Food $/day</th><th>Food $</th><th>Other $</th><th>Stop total</th>
+      </tr>
+    </thead>
+    <tbody id="body"></tbody>
+    <tfoot><tr id="foot"></tr></tfoot>
+  </table>
+  </div>
+
+  <p class="note">
+    Stops come straight from <code>stops.js</code> — the same file the map reads — so adding, removing, or re-ordering
+    stops there updates this page automatically. Fuel price and food rate are inferred from each stop's location
+    (CA/OR/WA/ID/NV/BC/AB, July 2026 prices); camp $/night and other $ are editable here and saved in your browser.
+    "Budget from" counts all nights at the selected stop. Greyed rows are behind you. Two people cooking:
+    food defaults to your measured $32/day US, ~$52 CAD/day in Canada.
+  </p>
+</main>
+
+<script src="stops.js"></script>
+<script>
+// ---- defaults & persistence ----
+const LS = 'pnw_budget_v1';
+const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+const P = Object.assign({
+  mpg: 16, fx: 1.41, cont: 12, goal: 1500, people: 2, localmi: 450, fixed: 313,
+  fromStop: 'Yosemite (Tuolumne Meadows)',
+  campEdits: {}, otherEdits: {}
+}, saved);
+
+function persist(){ localStorage.setItem(LS, JSON.stringify(P)); }
+
+// Known paid-camp defaults (USD/night) and restaurant/other defaults (USD) by stop name.
+// Anything not listed defaults to $0 (free/dispersed) and can be edited in the table.
+const CAMP_DEFAULTS = {
+  'Joshua Tree National Park': 25,
+  'Yosemite (Tuolumne Meadows)': 36,
+  'Jedediah Smith Redwoods SP': 35,
+  'Seattle, WA': 45,
+  'Squamish, BC': 21,
+  'Jasper National Park': 23,
+  'Banff National Park': 21,
+  'Hyder, AK': 25
+};
+const OTHER_DEFAULTS = {
+  'Truckee, CA': 40, 'Bend, OR (Smith Rock)': 40, 'Portland, OR': 40,
+  'Seattle, WA': 40, 'Squamish, BC': 60, 'Banff National Park': 40,
+  'Hyder, AK': 40, 'Boise, ID': 40
+};
+
+// July 2026 pump prices, USD/gal (CAD/L converted at the FX input).
+function fuelPrice(s, fx){
+  const usdGal = cadL => cadL * 3.78541 / fx;
+  const {lat, lng} = s;
+  if (lat > 53.5 && lng < -125) return usdGal(2.25);      // Cassiar / far NW BC / Hyder
+  if (lat > 49){                                          // Canada
+    if (lng >= -119) return usdGal(1.90);                 // AB / Icefields corridor
+    if (lat > 52)    return usdGal(2.15);                 // BC interior north
+    return usdGal(2.09);                                  // BC south
+  }
+  if (lat >= 46) return (lng < -117) ? 5.08 : 4.25;       // WA : northern ID
+  if (lat >= 42) return (lng < -117) ? 4.80 : 4.30;       // OR : southern ID
+  if (lat >= 38.8 && lng >= -119.9) return 4.60;          // NV
+  return 5.57;                                            // CA
+}
+function isCanadaShopping(s){ return s.lat > 48.9; }      // incl. Hyder (shops in Stewart, BC)
+const FOOD_US = 32, FOOD_CAD = 52;                        // $/day for 2 people
+
+function milesToNext(s){
+  if (!s.to) return 0;
+  const m = parseFloat(s.to);
+  return isNaN(m) ? 0 : m;
+}
+
+const fmt = n => '$' + Math.round(n).toLocaleString();
+
+// ---- controls ----
+const els = {};
+['mpg','fx','cont','goal','people','localmi','fixed'].forEach(id => {
+  els[id] = document.getElementById(id);
+  els[id].value = P[id];
+  els[id].addEventListener('input', () => { P[id] = parseFloat(els[id].value) || 0; persist(); render(); });
+});
+const sel = document.getElementById('from-stop');
+stops.forEach((s, i) => {
+  const o = document.createElement('option');
+  o.value = s.name; o.textContent = (i+1) + '. ' + s.name;
+  sel.appendChild(o);
+});
+if (![...sel.options].some(o => o.value === P.fromStop)) P.fromStop = stops[0].name;
+sel.value = P.fromStop;
+sel.addEventListener('change', () => { P.fromStop = sel.value; persist(); render(); });
+document.getElementById('reset').addEventListener('click', () => {
+  localStorage.removeItem(LS); location.reload();
+});
+
+// ---- render ----
+function render(){
+  const fx = P.fx || 1.41;
+  const startIdx = Math.max(0, stops.findIndex(s => s.name === P.fromStop));
+  const body = document.getElementById('body');
+  body.innerHTML = '';
+
+  let tFuel = 0, tCamp = 0, tFood = 0, tOther = 0, tNights = 0, tMiles = 0;
+
+  stops.forEach((s, i) => {
+    const active = i >= startIdx;
+    const mi = milesToNext(s);
+    const gas = fuelPrice(s, fx);
+    const campRate = P.campEdits[s.name] !== undefined ? P.campEdits[s.name] : (CAMP_DEFAULTS[s.name] || 0);
+    const foodRate = isCanadaShopping(s) ? FOOD_CAD / fx : FOOD_US;
+    const other = P.otherEdits[s.name] !== undefined ? P.otherEdits[s.name] : (OTHER_DEFAULTS[s.name] || 0);
+
+    const fuel = mi / (P.mpg || 16) * gas;
+    const camp = s.nights * campRate;
+    const food = s.nights * foodRate;
+    const total = fuel + camp + food + other;
+
+    if (active){
+      tFuel += fuel; tCamp += camp; tFood += food; tOther += other;
+      tNights += s.nights; tMiles += mi;
+    }
+
+    const tr = document.createElement('tr');
+    if (!active) tr.className = 'skipped';
+    tr.innerHTML = `
+      <td><span class="idx">${i+1}.</span>${s.name}</td>
+      <td>${s.nights}</td>
+      <td>${mi ? mi.toLocaleString() : '—'}</td>
+      <td>${gas.toFixed(2)}</td>
+      <td>${fmt(fuel)}</td>
+      <td><input type="number" step="1" value="${campRate}" data-stop="${s.name}" data-kind="camp" ${active ? '' : 'disabled'}></td>
+      <td>${fmt(camp)}</td>
+      <td>${Math.round(foodRate)}</td>
+      <td>${fmt(food)}</td>
+      <td><input type="number" step="5" value="${other}" data-stop="${s.name}" data-kind="other" ${active ? '' : 'disabled'}></td>
+      <td><b>${fmt(total)}</b></td>`;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const store = inp.dataset.kind === 'camp' ? P.campEdits : P.otherEdits;
+      store[inp.dataset.stop] = parseFloat(inp.value) || 0;
+      persist(); render();
+    });
+  });
+
+  // local driving priced at a blended rate
+  const localFuel = (P.localmi || 0) / (P.mpg || 16) * 5.10;
+  tFuel += localFuel;
+  tMiles += (P.localmi || 0);
+
+  const sub = tFuel + tCamp + tFood + tOther + (P.fixed || 0);
+  const cont = sub * (P.cont || 0) / 100;
+  const grand = sub + cont;
+  const people = P.people || 2;
+  const pp = grand / people;
+  const days = tNights + 1;
+  const goalPP = (P.goal || 0) / 30.4 * days;
+  const overPP = pp - goalPP;
+
+  document.getElementById('foot').innerHTML = `
+    <td>TOTAL (from ${stops[startIdx].name})</td>
+    <td>${tNights}</td><td>${tMiles.toLocaleString()}</td><td></td>
+    <td>${fmt(tFuel)}</td><td></td><td>${fmt(tCamp)}</td><td></td><td>${fmt(tFood)}</td>
+    <td>${fmt(tOther)}</td><td>${fmt(sub)} + ${fmt(cont)} cont.</td>`;
+
+  const tiles = [
+    {cls:'total', num:fmt(grand), lbl:'Total remaining'},
+    {cls:'', num:fmt(pp), lbl:'Per person'},
+    {cls:'', num:days, lbl:'Days'},
+    {cls:'', num:fmt(goalPP), lbl:'Goal pp (prorated)'},
+    {cls:overPP > 0 ? 'goal-over' : 'goal-under',
+     num:(overPP > 0 ? '+' : '−') + fmt(Math.abs(overPP)).slice(1).replace(/^/, '$'),
+     lbl:overPP > 0 ? 'Over goal pp' : 'Under goal pp'}
+  ];
+  document.getElementById('summary').innerHTML = tiles.map(t =>
+    `<div class="tile ${t.cls}"><div class="num">${t.num}</div><div class="lbl">${t.lbl}</div></div>`).join('');
+
+  document.getElementById('breakdown').innerHTML =
+    `<span>Fuel <b>${fmt(tFuel)}</b></span><span>Camping <b>${fmt(tCamp)}</b></span>` +
+    `<span>Food <b>${fmt(tFood)}</b></span><span>Restaurants/other <b>${fmt(tOther)}</b></span>` +
+    `<span>Fixed <b>${fmt(P.fixed || 0)}</b></span><span>Contingency <b>${fmt(cont)}</b></span>` +
+    `<span>$/person/day <b>${fmt(pp / days)}</b></span>`;
+}
+render();
+</script>
+
+</body>
+</html>
