@@ -40,11 +40,8 @@ Cathedral Lakes (7 mi RT) — granite spires reflected in alpine lakes, one of t
 ### Arnold, CA — Calaveras Big Trees State Park
 A deliberate slow day between Yosemite and Tahoe, back to 1 night. North Grove Trail (1.5 mi loop, easy, mostly flat) walks through giant sequoias without the crowds of the Yosemite/Sequoia big-name groves. Good for laundry and groceries before continuing on.
 
-### South Lake Tahoe
-Kept to 1 night — already familiar territory, no need to linger. Emerald Bay hike down to Vikingsholm and Eagle Falls cover the classic short hikes if there's time before moving on.
-
-### Truckee, CA — a second slow-down stop
-New, 2 nights, a short 44 mi / ~1.2 hr hop from Tahoe. Historic downtown Truckee is an easy walk — old railroad-era buildings, breweries, no agenda required. Donner Lake is right there for a swim or paddle, and Donner Memorial State Park has an easy, low-key nature trail alongside the history. Sets up a short final approach into Reno (32 mi / ~0.7 hr) the next morning, ahead of the long redwoods push.
+### Truckee, CA — the trip's other slow-down stop
+3 nights, reached direct from Arnold (131 mi / ~3.3 hr) — South Lake Tahoe no longer gets its own stop, folded into Truckee instead since it's close enough for a day trip. Historic downtown Truckee is an easy walk — old railroad-era buildings, breweries, no agenda required. Donner Lake is right there for a swim or paddle, and Donner Memorial State Park has an easy, low-key nature trail alongside the history. One of the three days is a good pick for the drive down to South Lake Tahoe for the classic Emerald Bay hike to Vikingsholm, or Eagle Falls, then back. Sets up a short final approach into Reno (32 mi / ~0.7 hr) on the way out, ahead of the long redwoods push.
 
 ### Jedediah Smith Redwoods SP — the redwoods detour, now on the way up
 After Reno, a genuine one-day push west to the coast (~8.6 hr) to catch old-growth redwoods this route otherwise wouldn't touch. Stout Grove is the headline — flat, easy, and among the most photographed groves on the entire coast, with trees over 300 ft tall. Simpson-Reed Grove is a shorter, quieter alternative if Stout Grove's parking area is packed. A full overnight here, not a pass-through — a real chance to recover from the long drive before continuing on to Crater Lake.
@@ -52,8 +49,14 @@ After Reno, a genuine one-day push west to the coast (~8.6 hr) to catch old-grow
 ### Crater Lake NP
 Down to 1 night — pick one thing. Rim Drive (scenic drive, ~33 mi loop) hits nearly every overlook and is the best use of a single day. Garfield Peak Trail (3.4 mi RT) is a strong add-on if there's a couple hours to spare; Cleetwood Cove Trail (the only route down to the water) is the fallback if Rim Drive alone feels too passive, but check seasonal status before counting on it.
 
-### Portland — Silver Falls State Park
-Not in the park system, but the single most-repeated recommendation in the trip's saved reference material (six separate mentions). Trail of Ten Falls (7.2–7.8 mi loop) walks behind four different waterfalls; about an hour south of Portland via Salem. $5 day-use fee, and parking fills fast on summer weekends — go early. Back to 1 night, so this is the pick over Multnomah Falls — no time for both.
+### Portland — Silver Falls State Park, or Bagby Hot Springs
+Two full-day options competing for Portland's single night — pick one, not both.
+
+**Silver Falls State Park:** not in the park system, but the single most-repeated recommendation in the trip's saved reference material (six separate mentions). Trail of Ten Falls (7.2–7.8 mi loop) walks behind four different waterfalls; about an hour south of Portland via Salem. $5 day-use fee, and parking fills fast on summer weekends — go early.
+
+**Bagby Hot Springs:** Mt. Hood National Forest, southeast of Portland near Estacada. 1.5 mi hike each way to the bathhouses (3 mi RT) — this isn't a quick stop, realistically a 4–6 hr round trip once the drive is included. Two fees: $5/car for a Northwest Forest Pass at the trailhead, plus $5/person to soak. Access is seasonal (closes with snow, not a concern for these dates).
+
+Doing both would need a 2nd night in Portland — that pushes Hyder's arrival back a day from where it currently sits.
 
 ### Mt. Rainier NP
 Skyline Trail from Paradise (5.5 mi loop) — the classic wildflower-meadow loop with close-up glacier views, particularly vivid in late July/early August bloom. Tipsoo Lake is worth timing for sunrise or sunset — a small alpine lake that reflects the mountain on a calm morning. Myrtle Falls is an easy add-on near Paradise, and Mount Fremont Lookout is a good pick for the Sunrise side.
