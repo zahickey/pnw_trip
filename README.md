@@ -15,6 +15,9 @@ A ~5.5-week loop drive from San Diego up to Hyder, Alaska and back down to San F
 | [`index.html`](./index.html) | Interactive map of every stop — click a pin for drive times, nights, photos, and things to do. Route lines follow actual roads. Published via GitHub Pages. |
 | [`itinerary.html`](./itinerary.html) | Full day-by-day table with dates, drive times, and mileage |
 | [`calendar.html`](./calendar.html) | Month-grid calendar view — one square per day, color-coded by stop type |
+| [`budget.html`](./budget.html) | Live expense budget — computed from `stops.js`, so it updates automatically when stops change. Editable rates, per-person goal tracking. |
+| [`stops.js`](./stops.js) | Shared stops data used by the map and the budget — edit stops here |
+| [`budget.xlsx`](./budget.xlsx) / [`budget.md`](./budget.md) | Offline budget workbook (formula-driven) and a point-in-time snapshot |
 | [`itinerary.md`](./itinerary.md) | Same day-by-day schedule as `itinerary.html`, in Markdown |
 | [`climbing-and-hikes.md`](./climbing-and-hikes.md) | Route/hike/climb specifics for each national park and climbing stop |
 | [`packing-checklist.md`](./packing-checklist.md) | Climbing rack, camper systems, and general gear checklist |
