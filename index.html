@@ -422,14 +422,37 @@ stops.forEach((s, idx) => {
   });
 });
 
-// Route line — actual roads, fetched leg-by-leg from OSRM's free public routing API
-// (CORS-enabled, no key required). Falls back to a dashed straight segment for any leg
-// where the routing request fails, so the line never just silently vanishes.
+// Route line — actual roads from OSRM's free public routing API (CORS-enabled, no key
+// required). The whole loop goes in ONE request with all stops as waypoints: the public
+// server rate-limits per-leg requests fired in a burst, which is what used to leave most
+// legs as dashed straight-line fallbacks. Falls back to per-leg requests (slow, 1.2s
+// apart) and then to dashed straight segments, so the line never silently vanishes.
 const routeLayer = L.layerGroup().addTo(map);
 
 function drawFallbackLeg(a, b){
   L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
     color:'#C1502E', weight:3, opacity:0.85, dashArray:'4 6'
+  }).addTo(routeLayer);
+}
+
+function thin(coords, maxPts){
+  if(coords.length <= maxPts) return coords;
+  const step = Math.ceil(coords.length / maxPts);
+  const out = coords.filter((_, i) => i % step === 0);
+  if(out[out.length - 1] !== coords[coords.length - 1]) out.push(coords[coords.length - 1]);
+  return out;
+}
+
+async function drawFullRoute(){
+  const waypoints = stops.map(s => `${s.lng},${s.lat}`).join(';');
+  const url = `https://router.project-osrm.org/route/v1/driving/${waypoints}?overview=full&geometries=geojson&steps=false`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('routing request failed');
+  const data = await res.json();
+  const coords = data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+  if(!coords || !coords.length) throw new Error('no route geometry');
+  L.polyline(thin(coords, 20000).map(c => [c[1], c[0]]), {
+    color:'#C1502E', weight:3, opacity:0.85
   }).addTo(routeLayer);
 }
 
@@ -449,10 +472,13 @@ async function drawRoutedLeg(a, b){
   }
 }
 
-// Stagger requests slightly rather than firing all 18 at once
-stops.forEach((s, idx) => {
-  if(idx === stops.length - 1) return;
-  setTimeout(() => drawRoutedLeg(stops[idx], stops[idx + 1]), idx * 150);
+drawFullRoute().catch(() => {
+  // Single-request route failed — fall back to leg-by-leg, spaced out enough
+  // to stay under the public OSRM server's rate limit.
+  stops.forEach((s, idx) => {
+    if(idx === stops.length - 1) return;
+    setTimeout(() => drawRoutedLeg(stops[idx], stops[idx + 1]), idx * 1200);
+  });
 });
 
 // --- RV water-fill stations — an optional overlay layer, NOT part of the route/stops ---
