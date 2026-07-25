@@ -19,6 +19,7 @@
 - [ ] Gravity filtration system + spare filter
 - [ ] Yakima Road Shower — check water level before Squamish and before the Alaska Highway stretch (fewer services)
 - [ ] Extra water storage for the BC interior–Cassiar Highway stretch (long gaps between towns)
+- [ ] Extra water storage for the Idaho/Nevada interior return (Coeur d'Alene → Boise → Winnemucca) — high desert, long gaps between towns, could still be hot in early September
 
 ## Clothing / footwear
 - [ ] Trail runners — non-waterproof, neutral/cushioned, high-arch support
@@ -27,7 +28,7 @@
 - [ ] Bear-aware food storage (canister or hang system) for the Hyder-area camping — Fish Creek is an active grizzly feeding spot
 
 ## Documents & logistics
-- [ ] Passport (multiple international border crossings: US↔Canada, and Canada↔US again into Hyder/Stewart)
+- [ ] Passport (this is a loop now — four border crossings total: US→Canada before Squamish, Canada→US into Hyder/Stewart, US→Canada back into BC on the return, and Canada→US again near the Idaho border before Coeur d'Alene)
 - [ ] Vehicle registration + insurance proof (valid in Canada)
-- [ ] National park passes / reservations where required (Yosemite, Banff, Jasper day passes)
-- [ ] Offline maps downloaded for the BC interior and Cassiar Highway corridor — cell service is sparse
+- [ ] National park passes / reservations where required (Yosemite, Banff, Jasper day passes — Banff/Jasper now visited on the return leg)
+- [ ] Offline maps downloaded for the BC interior, Cassiar Highway corridor, and the Idaho/Nevada interior return — cell service is sparse on all three

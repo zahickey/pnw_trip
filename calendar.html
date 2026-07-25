@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar — San Diego → Alaska → SF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment:#EDE7D6;
+    --ink:#22301F;
+    --forest:#2F4A34;
+    --forest-dark:#1F3324;
+    --rust:#C1502E;
+    --teal:#3B6E7E;
+    --grey:#8A8272;
+    --gold:#B8860B;
+    --card-bg:#FBF8EF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;font-family:'Source Serif 4', serif;background:var(--parchment);color:var(--ink);}
+
+  header{
+    height:88px; background:var(--forest-dark); color:var(--parchment);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px; border-bottom:3px solid var(--rust);
+  }
+  header .title-block h1{
+    font-family:'Oswald', sans-serif; font-weight:700; font-size:22px;
+    letter-spacing:0.03em; text-transform:uppercase; margin:0; line-height:1.15;
+  }
+  header .title-block p{
+    margin:2px 0 0 0; font-size:13px; color:#C9C2A8;
+    font-family:'Source Serif 4', serif; font-style:italic;
+  }
+  nav.tabs{ display:flex; gap:6px; }
+  nav.tabs a{
+    font-family:'Oswald', sans-serif; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    color:#C9C2A8; text-decoration:none; padding:8px 14px; border-radius:4px 4px 0 0;
+  }
+  nav.tabs a.active{ background:var(--parchment); color:var(--forest-dark); font-weight:600; }
+  nav.tabs a:not(.active):hover{ background:rgba(255,255,255,0.08); color:var(--parchment); }
+
+  main{ max-width:1100px; margin:0 auto; padding:28px 24px 60px; }
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+    background:var(--card-bg); border:1px solid #D8CFAF; border-radius:6px;
+    padding:12px 16px; margin-bottom:28px; box-shadow:0 3px 10px rgba(0,0,0,0.08);
+  }
+  .legend .row{ display:flex; align-items:center; gap:7px; }
+  .legend .dot{ width:12px; height:12px; border-radius:50%; flex-shrink:0; border:2px solid rgba(0,0,0,0.2); }
+  .legend span.label{
+    font-family:'Oswald', sans-serif; font-size:12px; letter-spacing:0.02em; color:var(--ink);
+  }
+
+  .month{ margin-bottom:36px; }
+  .month h2{
+    font-family:'Oswald', sans-serif; font-weight:600; font-size:20px; letter-spacing:0.04em;
+    text-transform:uppercase; color:var(--forest-dark); margin:0 0 12px 0;
+    border-bottom:2px solid var(--rust); padding-bottom:6px;
+  }
+  .weekdays{
+    display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; margin-bottom:6px;
+  }
+  .weekdays div{
+    font-family:'Oswald', sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--grey); text-align:center; padding-bottom:2px;
+  }
+  .grid{
+    display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;
+  }
+  .cell{
+    aspect-ratio:1 / 0.85; border-radius:6px; padding:6px 7px;
+    display:flex; flex-direction:column; justify-content:flex-start;
+    position:relative; overflow:hidden;
+  }
+  .cell.blank{ background:transparent; }
+  .cell.out-of-range{
+    background:rgba(255,255,255,0.35); border:1px dashed #D8CFAF;
+  }
+  .cell.out-of-range .daynum{ color:#B8AF8E; }
+  .cell.trip{
+    color:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.18); cursor:default;
+  }
+  .cell.trip.today{ outline:3px solid var(--gold); outline-offset:-3px; }
+  .daynum{
+    font-family:'Oswald', sans-serif; font-weight:600; font-size:12px; line-height:1;
+  }
+  .cell.trip .daynum{ color:rgba(255,255,255,0.85); }
+  .stopname{
+    font-family:'Oswald', sans-serif; font-size:11.5px; font-weight:600; line-height:1.25;
+    margin-top:5px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+  }
+  .first-day-badge{
+    position:absolute; top:4px; right:6px; font-size:9px; font-family:'Oswald', sans-serif;
+    text-transform:uppercase; letter-spacing:0.03em; color:rgba(255,255,255,0.75);
+  }
+
+  @media (max-width:640px){
+    .cell{ padding:4px 5px; aspect-ratio:1/1; }
+    .stopname{ font-size:9.5px; -webkit-line-clamp:2; }
+    .daynum{ font-size:10px; }
+    .month h2{ font-size:16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>San Diego → Alaska → SF</h1>
+    <p>The big loop — Jul 22 to Aug 30, 2026</p>
+  </div>
+  <nav class="tabs">
+    <a href="index.html">Map</a>
+    <a href="itinerary.html">Itinerary</a>
+    <a href="calendar.html" class="active">Calendar</a>
+  </nav>
+</header>
+
+<main>
+  <div class="legend">
+    <div class="row"><div class="dot" style="background:#2F4A34;"></div><span class="label">National park / hike</span></div>
+    <div class="row"><div class="dot" style="background:#C1502E;"></div><span class="label">Climbing</span></div>
+    <div class="row"><div class="dot" style="background:#3B6E7E;"></div><span class="label">City stop</span></div>
+    <div class="row"><div class="dot" style="background:#8A8272;"></div><span class="label">Transit / rest</span></div>
+  </div>
+
+  <div id="calendar-root"></div>
+</main>
+
+<script>
+const tripDays = [{"date": "2026-07-22", "full": "Joshua Tree National Park", "short": "Joshua Tree", "type": "park"}, {"date": "2026-07-23", "full": "Joshua Tree National Park", "short": "Joshua Tree", "type": "park"}, {"date": "2026-07-24", "full": "Yosemite (Tuolumne Meadows)", "short": "Yosemite", "type": "park"}, {"date": "2026-07-25", "full": "Yosemite (Tuolumne Meadows)", "short": "Yosemite", "type": "park"}, {"date": "2026-07-26", "full": "Yosemite (Tuolumne Meadows)", "short": "Yosemite", "type": "park"}, {"date": "2026-07-27", "full": "Yosemite (Tuolumne Meadows)", "short": "Yosemite", "type": "park"}, {"date": "2026-07-28", "full": "Arnold, CA", "short": "Arnold", "type": "park"}, {"date": "2026-07-29", "full": "South Lake Tahoe", "short": "Tahoe", "type": "city"}, {"date": "2026-07-30", "full": "Truckee, CA", "short": "Truckee", "type": "city"}, {"date": "2026-07-31", "full": "Truckee, CA", "short": "Truckee", "type": "city"}, {"date": "2026-08-01", "full": "Jedediah Smith Redwoods SP", "short": "Redwoods", "type": "park"}, {"date": "2026-08-02", "full": "Crater Lake National Park", "short": "Crater Lake", "type": "park"}, {"date": "2026-08-03", "full": "Bend, OR (Smith Rock)", "short": "Bend", "type": "climb"}, {"date": "2026-08-04", "full": "Bend, OR (Smith Rock)", "short": "Bend", "type": "climb"}, {"date": "2026-08-05", "full": "Portland, OR", "short": "Portland", "type": "city"}, {"date": "2026-08-06", "full": "Seattle, WA", "short": "Seattle", "type": "city"}, {"date": "2026-08-07", "full": "Mt. Rainier National Park", "short": "Rainier", "type": "park"}, {"date": "2026-08-08", "full": "Mt. Rainier National Park", "short": "Rainier", "type": "park"}, {"date": "2026-08-09", "full": "Mt. Rainier National Park", "short": "Rainier", "type": "park"}, {"date": "2026-08-10", "full": "Olympic National Park", "short": "Olympic", "type": "park"}, {"date": "2026-08-11", "full": "Olympic National Park", "short": "Olympic", "type": "park"}, {"date": "2026-08-12", "full": "North Cascades National Park", "short": "N. Cascades", "type": "park"}, {"date": "2026-08-13", "full": "North Cascades National Park", "short": "N. Cascades", "type": "park"}, {"date": "2026-08-14", "full": "North Cascades National Park", "short": "N. Cascades", "type": "park"}, {"date": "2026-08-15", "full": "Squamish, BC", "short": "Squamish", "type": "climb"}, {"date": "2026-08-16", "full": "Squamish, BC", "short": "Squamish", "type": "climb"}, {"date": "2026-08-17", "full": "Williams Lake, BC", "short": "Williams Lake", "type": "transit"}, {"date": "2026-08-18", "full": "Prince George, BC", "short": "Prince George", "type": "transit"}, {"date": "2026-08-19", "full": "Smithers, BC", "short": "Smithers", "type": "transit"}, {"date": "2026-08-20", "full": "Hyder, AK", "short": "Hyder", "type": "park"}, {"date": "2026-08-21", "full": "Hyder, AK", "short": "Hyder", "type": "park"}, {"date": "2026-08-22", "full": "Smithers, BC (southbound)", "short": "Smithers", "type": "transit"}, {"date": "2026-08-23", "full": "Prince George, BC (southbound)", "short": "Prince George", "type": "transit"}, {"date": "2026-08-24", "full": "Jasper National Park", "short": "Jasper", "type": "park"}, {"date": "2026-08-25", "full": "Banff National Park", "short": "Banff", "type": "park"}, {"date": "2026-08-26", "full": "Coeur d'Alene, ID", "short": "Coeur d'Alene", "type": "city"}, {"date": "2026-08-27", "full": "Boise, ID", "short": "Boise", "type": "city"}, {"date": "2026-08-28", "full": "Winnemucca, NV", "short": "Winnemucca", "type": "transit"}, {"date": "2026-08-29", "full": "South Lake Tahoe (southbound)", "short": "Tahoe", "type": "city"}, {"date": "2026-08-30", "full": "San Francisco, CA", "short": "San Francisco", "type": "city"}];
+
+const colors = { park:"#2F4A34", climb:"#C1502E", city:"#3B6E7E", transit:"#8A8272" };
+
+const tripByDate = {};
+tripDays.forEach(d => { tripByDate[d.date] = d; });
+
+function isoDate(y, m, d){
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+const months = [
+  { year:2026, month:6, name:"July 2026" },   // month is 0-indexed: 6 = July
+  { year:2026, month:7, name:"August 2026" }
+];
+
+const weekdayLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const today = new Date();
+const todayIso = isoDate(today.getFullYear(), today.getMonth(), today.getDate());
+
+const root = document.getElementById('calendar-root');
+
+months.forEach(({year, month, name}) => {
+  const section = document.createElement('div');
+  section.className = 'month';
+
+  const heading = document.createElement('h2');
+  heading.textContent = name;
+  section.appendChild(heading);
+
+  const weekdaysRow = document.createElement('div');
+  weekdaysRow.className = 'weekdays';
+  weekdaysRow.innerHTML = weekdayLabels.map(w => `<div>${w}</div>`).join('');
+  section.appendChild(weekdaysRow);
+
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+
+  const firstOfMonth = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const leadingBlanks = firstOfMonth.getDay();
+
+  for(let i = 0; i < leadingBlanks; i++){
+    const blank = document.createElement('div');
+    blank.className = 'cell blank';
+    grid.appendChild(blank);
+  }
+
+  for(let day = 1; day <= daysInMonth; day++){
+    const iso = isoDate(year, month, day);
+    const trip = tripByDate[iso];
+    const cell = document.createElement('div');
+
+    if(trip){
+      cell.className = 'cell trip' + (iso === todayIso ? ' today' : '');
+      cell.style.background = colors[trip.type] || '#555';
+      cell.title = trip.full;
+      const cellDate = new Date(year, month, day);
+      const prevDate = new Date(cellDate);
+      prevDate.setDate(cellDate.getDate() - 1);
+      const prevTrip = tripByDate[isoDate(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate())];
+      const isFirstDay = !prevTrip || prevTrip.short !== trip.short;
+      cell.innerHTML = `
+        <span class="daynum">${day}</span>
+        <span class="stopname">${trip.short}</span>
+        ${isFirstDay ? '<span class="first-day-badge">arrive</span>' : ''}
+      `;
+    } else {
+      cell.className = 'cell out-of-range';
+      cell.innerHTML = `<span class="daynum">${day}</span>`;
+    }
+
+    grid.appendChild(cell);
+  }
+
+  section.appendChild(grid);
+  root.appendChild(section);
+});
+</script>
+
+</body>
+</html>
