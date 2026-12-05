@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>San Diego → Alaska → San Francisco: The Big Loop</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -75,7 +74,7 @@
     font-family:'Oswald', sans-serif;
     font-size:12px;
     box-shadow:0 3px 10px rgba(0,0,0,0.2);
-    max-width:180px;
+    max-width:190px;
   }
   .legend h3{
     margin:0 0 8px 0; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--forest-dark); border-bottom:1px solid #D8CFAF; padding-bottom:6px;
@@ -97,6 +96,14 @@
   .legend .row.toggle#stops-toggle.active .dot{ box-shadow:0 0 0 3px rgba(0,0,0,0.2); }
   .legend .row.toggle#water-toggle .dot{ background:#2E75B6; }
   .legend .row.toggle#water-toggle.active .dot{ box-shadow:0 0 0 3px rgba(46,117,182,0.22); }
+  .legend .route-summary{
+    margin-top:8px; padding-top:8px; border-top:1px solid #D8CFAF;
+    font-family:'Oswald', sans-serif; font-size:11px; letter-spacing:0.03em;
+    color:var(--forest-dark); line-height:1.4;
+  }
+  .legend .route-summary .src{
+    display:block; font-size:9px; text-transform:uppercase; letter-spacing:0.06em; color:var(--grey);
+  }
 
   .hint{
     position:absolute; bottom:20px; right:20px; z-index:999;
@@ -105,6 +112,7 @@
     padding:8px 14px; border-radius:4px; opacity:0.9;
   }
 
+  .stop-badge-wrap{ padding-bottom:6px; }
   .stop-badge{
     display:flex; align-items:center; justify-content:center;
     color:#fff; font-family:'Oswald', sans-serif; font-weight:600; font-size:13px;
@@ -112,18 +120,42 @@
     transform:rotate(45deg);
     border:2px solid rgba(255,255,255,0.85);
     box-shadow:0 2px 5px rgba(0,0,0,0.4);
+    cursor:pointer;
   }
   .stop-badge span{ transform:rotate(-45deg); }
 
-  /* Popup styling */
-  .leaflet-popup-content-wrapper{
-    background:var(--card-bg);
-    border-radius:6px;
-    box-shadow:0 6px 20px rgba(0,0,0,0.35);
-    overflow:hidden;
+  .water-badge{
+    width:13px; height:13px; border-radius:50%;
+    background:#2E75B6; border:1.5px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.4);
+    transform:translateY(50%);
+    cursor:pointer;
   }
-  .leaflet-popup-content{ margin:0 !important; width:270px !important; font-family:'Source Serif 4', serif; }
-  .leaflet-popup-tip{ background:var(--card-bg); }
+
+  /* Google Maps InfoWindow re-skin to match the card design */
+  .gm-style .gm-style-iw-c{
+    background:var(--card-bg) !important;
+    border-radius:6px !important;
+    box-shadow:0 6px 20px rgba(0,0,0,0.35) !important;
+    padding:0 !important;
+    max-width:290px !important;
+  }
+  .gm-style .gm-style-iw-d{
+    overflow:auto !important;
+    padding:0 !important;
+  }
+  .gm-style .gm-style-iw-tc::after{ background:var(--card-bg) !important; }
+  .gm-style .gm-style-iw-chr{
+    position:absolute; top:0; right:0; z-index:5; height:0;
+  }
+  .gm-style .gm-style-iw-chr button{
+    background:rgba(0,0,0,0.45) !important; border-radius:50% !important;
+    width:26px !important; height:26px !important; margin:6px !important;
+  }
+  .gm-style .gm-style-iw-chr button span{
+    background-color:#fff !important; margin:0 auto !important;
+  }
+  .popup-content{ width:270px; font-family:'Source Serif 4', serif; color:var(--ink); }
 
   /* Photo gallery */
   .popup-gallery{ position:relative; }
@@ -171,32 +203,38 @@
   }
   .popup-stats .stat-lbl{ text-transform:uppercase; letter-spacing:0.05em; color:var(--grey); font-size:9px; display:block;}
   .popup-stats .stat-val{ color:var(--forest-dark); font-size:13px; font-weight:600; }
+  .popup-stats .stat-val.live{ color:#1E5A8A; }
   .popup-activities-lbl{
     font-family:'Oswald', sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--teal); margin:0 0 4px 0; font-weight:600;
   }
   .popup-activities{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.5; }
   .popup-activities li{ margin-bottom:2px; }
 
-  .leaflet-tooltip.stop-tooltip{
-    font-family:'Oswald', sans-serif; font-weight:600; font-size:12px;
-    background:var(--forest-dark); color:var(--parchment); border:none;
-    padding:6px 10px 6px 6px; border-radius:4px;
+  /* Hover card (replaces the old Leaflet tooltips) */
+  .hover-card{
     display:flex; align-items:center; gap:8px;
+    font-family:'Oswald', sans-serif; font-weight:600; font-size:12px;
+    background:var(--forest-dark); color:var(--parchment);
+    padding:6px 10px 6px 6px; border-radius:4px; margin:-2px;
   }
-  .leaflet-tooltip.stop-tooltip::before{ border-top-color:var(--forest-dark); }
-  .tooltip-thumb{
+  .hover-card .tooltip-thumb{
     width:34px; height:34px; border-radius:3px; object-fit:cover; flex-shrink:0;
     background:rgba(255,255,255,0.15);
   }
-
-  /* Water-fill stations — separate optional layer */
-  .leaflet-tooltip.water-tooltip{
-    background:var(--card-bg); color:var(--ink); border:2px solid #2E75B6;
-    border-radius:6px; padding:0; width:210px; box-sizing:border-box;
-    white-space:normal; word-wrap:break-word; overflow-wrap:break-word;
-    box-shadow:0 4px 14px rgba(0,0,0,0.3);
+  .gm-style .gm-style-iw-c:has(.hover-card){
+    background:var(--forest-dark) !important;
   }
-  .leaflet-tooltip.water-tooltip::before{ border-top-color:#2E75B6; }
+  .gm-style .gm-style-iw-c:has(.hover-card) + .gm-style-iw-tc::after,
+  .gm-style div:has(> .gm-style-iw-c .hover-card) .gm-style-iw-tc::after{
+    background:var(--forest-dark) !important;
+  }
+
+  .water-hover{
+    background:var(--card-bg); color:var(--ink);
+    width:210px;
+    white-space:normal; word-wrap:break-word; overflow-wrap:break-word;
+    font-family:'Source Serif 4', serif;
+  }
   .water-tip-hint{
     font-family:'Oswald', sans-serif; font-size:9px; text-transform:uppercase; letter-spacing:0.04em;
     color:#2E75B6; padding:5px 10px 7px; border-top:1px solid #E3DBC2; margin-top:2px;
@@ -226,6 +264,40 @@
     text-transform:uppercase; letter-spacing:0.05em; color:#2E75B6;
   }
 
+  /* Setup overlay shown when no API key is configured yet */
+  .setup-overlay{
+    position:absolute; top:88px; left:0; right:0; bottom:0; z-index:998;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--parchment);
+    padding:24px; overflow:auto;
+  }
+  .setup-card{
+    background:var(--card-bg); border:1px solid #D8CFAF; border-radius:6px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.2);
+    max-width:560px; padding:28px 32px;
+  }
+  .setup-card h2{
+    font-family:'Oswald', sans-serif; text-transform:uppercase; letter-spacing:0.04em;
+    color:var(--forest-dark); margin:0 0 10px 0; font-size:20px;
+  }
+  .setup-card p{ font-size:14.5px; line-height:1.55; margin:0 0 12px 0; }
+  .setup-card ol{ font-size:14px; line-height:1.6; padding-left:22px; margin:0 0 12px 0; }
+  .setup-card li{ margin-bottom:8px; }
+  .setup-card code{
+    background:#F1ECDA; border:1px solid #E3DBC2; border-radius:3px;
+    padding:1px 5px; font-size:12.5px;
+  }
+  .setup-card .note{ font-size:12.5px; color:var(--grey); font-style:italic; }
+
+  /* Warning toast if Directions fails but the map itself loaded */
+  .toast{
+    position:absolute; top:100px; left:50%; transform:translateX(-50%); z-index:1001;
+    background:var(--rust); color:#fff;
+    font-family:'Oswald', sans-serif; font-size:12px; letter-spacing:0.03em;
+    padding:9px 16px; border-radius:4px; box-shadow:0 3px 10px rgba(0,0,0,0.3);
+    max-width:90%;
+  }
+
   @media (max-width:640px){
     header{ padding:0 14px; }
     header .title-block h1{ font-size:16px; }
@@ -233,11 +305,13 @@
     header .stats{ gap:12px; }
     header .stats .num{ font-size:16px; }
     header .right-side{ gap:12px; }
+    header .stats div.wide-only{ display:none; }
     nav.tabs a{ padding:6px 9px; font-size:10px; }
-    .legend{ max-width:140px; padding:10px 12px; bottom:12px; left:12px;}
+    .legend{ max-width:150px; padding:10px 12px; bottom:12px; left:12px;}
     .hint{ display:none; }
     #map{ top:78px; }
     header{ height:78px; }
+    .setup-overlay{ top:78px; }
   }
 </style>
 </head>
@@ -258,6 +332,8 @@
       <div><span class="num">28</span><span class="lbl">Stops</span></div>
       <div><span class="num">11</span><span class="lbl">Nat'l Parks</span></div>
       <div><span class="num">40</span><span class="lbl">Days</span></div>
+      <div class="wide-only"><span class="num" id="stat-miles">~5,641</span><span class="lbl">Miles</span></div>
+      <div class="wide-only"><span class="num" id="stat-hours">~130</span><span class="lbl">Drive hrs</span></div>
     </div>
   </div>
 </header>
@@ -279,12 +355,28 @@
     <div class="dot"></div>
     <span class="label">RV water fill<span class="sub">click to show</span></span>
   </div>
+  <div class="route-summary" id="route-summary">
+    Route: computing…
+    <span class="src">via Google Directions</span>
+  </div>
 </div>
 
 <div class="hint">Click any stop for details &middot; swipe photos to browse</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+// ============================================================
+// PASTE YOUR GOOGLE MAPS API KEY HERE.
+// See README.md → "Google Maps API key" for the 5-minute setup.
+// The key needs: Maps JavaScript API + Directions API enabled,
+// and an HTTP-referrer restriction for zahickey.github.io/*
+// ============================================================
+const GOOGLE_MAPS_API_KEY = "PASTE_YOUR_KEY_HERE";
+
+// Index of the loop's turnaround stop (Hyder). The route has 27 intermediate
+// waypoints — over Google's 25-per-request cap — so directions are requested
+// in two chained halves that split here.
+const TURNAROUND_IDX = 19;
+
 const stops = [
   {
     name:"San Diego, CA", lat:32.7157, lng:-117.1611, type:"city", wiki:"San_Diego",
@@ -466,176 +558,18 @@ const stops = [
   }
 ];
 
+// Actual routed values from Google Directions, filled in async:
+// legFrom[i] = drive into stop i, legTo[i] = drive out of stop i.
+const legFrom = new Array(stops.length).fill(null);
+const legTo = new Array(stops.length).fill(null);
+
 const colors = {
   park:"#2F4A34", climb:"#C1502E", city:"#3B6E7E", transit:"#8A8272"
 };
 
-const map = L.map('map', { zoomControl:true }).setView([48, -122], 5);
-
-// Road map basemap (CARTO Voyager — free, no key, road-focused)
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  maxZoom: 19,
-  subdomains: 'abcd',
-  attribution: '© OpenStreetMap contributors © <a href="https://carto.com/attributions">CARTO</a>'
-}).addTo(map);
-
-function galleryHtml(imgUrls){
-  if(!imgUrls || !imgUrls.length) return '';
-  const slides = imgUrls.map(u => `<img class="popup-photo" src="${u}" loading="lazy">`).join('');
-  const arrows = imgUrls.length > 1
-    ? `<button type="button" class="gallery-arrow prev" aria-label="Previous photo" onclick="this.closest('.popup-gallery').querySelector('.gallery-track').scrollBy({left:-270,behavior:'smooth'})">&#8249;</button>
-       <button type="button" class="gallery-arrow next" aria-label="Next photo" onclick="this.closest('.popup-gallery').querySelector('.gallery-track').scrollBy({left:270,behavior:'smooth'})">&#8250;</button>`
-    : '';
-  const dots = imgUrls.length > 1
-    ? `<div class="gallery-dots">${imgUrls.map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
-    : '';
-  return `<div class="popup-gallery"><div class="gallery-track">${slides}</div>${arrows}${dots}</div>`;
-}
-
-function popupHtml(s, idx, imgUrls){
-  const fromRow = s.from ? `<div><span class="stat-lbl">From last stop</span><span class="stat-val">${s.from}</span></div>` : `<div><span class="stat-lbl">From last stop</span><span class="stat-val">— start —</span></div>`;
-  const toRow = s.to ? `<div><span class="stat-lbl">To next stop</span><span class="stat-val">${s.to}</span></div>` : `<div><span class="stat-lbl">To next stop</span><span class="stat-val">— trip end —</span></div>`;
-  const nightsLabel = s.nights === 0 ? "Pass through" : (s.nights === 1 ? "1 night" : `${s.nights} nights`);
-  const actItems = s.activities.map(a => `<li>${a}</li>`).join('');
-  return `
-    ${galleryHtml(imgUrls)}
-    <div class="popup-body">
-      <div class="popup-eyebrow">Stop ${idx+1} of ${stops.length}</div>
-      <div class="popup-title">${s.name}</div>
-      <div class="popup-dates">${s.dates} &middot; ${nightsLabel}</div>
-      <div class="popup-stats">
-        ${fromRow}
-        ${toRow}
-      </div>
-      <div class="popup-activities-lbl">Do</div>
-      <ul class="popup-activities">${actItems}</ul>
-    </div>
-  `;
-}
-
-function tooltipHtml(s, imgUrl){
-  const thumb = imgUrl ? `<img class="tooltip-thumb" src="${imgUrl}" alt="">` : '';
-  return `${thumb}<span>${s.name}</span>`;
-}
-
-const latlngs = [];
-const markers = [];
-const stopsLayer = L.layerGroup();
-let stopsVisible = true;
-
-stops.forEach((s, idx) => {
-  latlngs.push([s.lat, s.lng]);
-  const color = colors[s.type] || "#555";
-  const icon = L.divIcon({
-    className: '',
-    html: `<div class="stop-badge" style="background:${color};"><span>${idx+1}</span></div>`,
-    iconSize:[26,26],
-    iconAnchor:[13,20]
-  });
-  const marker = L.marker([s.lat, s.lng], { icon });
-  marker.bindTooltip(tooltipHtml(s, null), { className:'stop-tooltip', direction:'top', offset:[0,-18] });
-  marker.bindPopup(popupHtml(s, idx, []));
-  marker.addTo(stopsLayer);
-  markers.push(marker);
-});
-stopsLayer.addTo(map);
-
-const stopsToggle = document.getElementById('stops-toggle');
-function setStopsVisible(visible){
-  stopsVisible = visible;
-  stopsToggle.classList.toggle('active', stopsVisible);
-  stopsToggle.setAttribute('aria-pressed', String(stopsVisible));
-  stopsToggle.querySelector('.sub').textContent = stopsVisible ? 'click to hide' : 'click to show';
-  if(stopsVisible){ stopsLayer.addTo(map); } else { map.removeLayer(stopsLayer); }
-}
-stopsToggle.addEventListener('click', () => setStopsVisible(!stopsVisible));
-stopsToggle.addEventListener('keydown', (e) => {
-  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setStopsVisible(!stopsVisible); }
-});
-
-// Sync the gallery dots to whichever photo is scrolled into view
-map.on('popupopen', (e) => {
-  const el = e.popup.getElement();
-  if(!el) return;
-  const track = el.querySelector('.gallery-track');
-  const dots = el.querySelectorAll('.gallery-dots .dot');
-  if(!track || !dots.length) return;
-  track.addEventListener('scroll', () => {
-    const idx = Math.round(track.scrollLeft / track.clientWidth);
-    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-  });
-});
-
-// Fetch a few representative photos for each stop from Wikipedia's public REST API
-// (CORS-enabled, no key required). Falls back to a single summary thumbnail, then gracefully to none.
-async function loadStopImages(title){
-  try{
-    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/media-list/${title}`);
-    if(res.ok){
-      const data = await res.json();
-      const imgs = (data.items || [])
-        .filter(it => it.type === 'image' && it.srcset && it.srcset.length && !/\.svg$/i.test(it.title || ''))
-        .map(it => {
-          const src = it.srcset[it.srcset.length - 1].src;
-          return src.startsWith('//') ? `https:${src}` : src;
-        });
-      if(imgs.length) return imgs.slice(0, 8);
-    }
-  }catch(e){ /* fall through to summary thumbnail */ }
-  try{
-    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
-    if(res.ok){
-      const data = await res.json();
-      if(data.thumbnail && data.thumbnail.source) return [data.thumbnail.source];
-    }
-  }catch(e){ /* no image available */ }
-  return [];
-}
-
-stops.forEach((s, idx) => {
-  loadStopImages(s.wiki).then(urls => {
-    if(!urls.length) return;
-    markers[idx].setTooltipContent(tooltipHtml(s, urls[0]));
-    markers[idx].setPopupContent(popupHtml(s, idx, urls));
-  });
-});
-
-// Route line — actual roads, fetched leg-by-leg from OSRM's free public routing API
-// (CORS-enabled, no key required). Falls back to a dashed straight segment for any leg
-// where the routing request fails, so the line never just silently vanishes.
-const routeLayer = L.layerGroup().addTo(map);
-
-function drawFallbackLeg(a, b){
-  L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
-    color:'#C1502E', weight:3, opacity:0.85, dashArray:'4 6'
-  }).addTo(routeLayer);
-}
-
-async function drawRoutedLeg(a, b){
-  try{
-    const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('routing request failed');
-    const data = await res.json();
-    const coords = data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
-    if(!coords || !coords.length) throw new Error('no route geometry');
-    L.polyline(coords.map(c => [c[1], c[0]]), {
-      color:'#C1502E', weight:3, opacity:0.85
-    }).addTo(routeLayer);
-  }catch(e){
-    drawFallbackLeg(a, b);
-  }
-}
-
-// Stagger requests slightly rather than firing all 18 at once
-stops.forEach((s, idx) => {
-  if(idx === stops.length - 1) return;
-  setTimeout(() => drawRoutedLeg(stops[idx], stops[idx + 1]), idx * 150);
-});
-
 // --- RV water-fill stations — an optional overlay layer, NOT part of the route/stops ---
 // Just an FYI layer: free potable water sources found along the corridors this route follows.
-// Toggled on/off via the legend; never added to the polyline or the stops[] itinerary.
+// Toggled on/off via the legend; never added to the route or the stops[] itinerary.
 const waterStops = [
   {
     name: "Cactus City Rest Area (I-10)",
@@ -769,15 +703,65 @@ const waterStops = [
   }
 ];
 
-const waterLayer = L.layerGroup();
-let waterVisible = false;
+// ---------- Shared HTML builders (same design as before) ----------
 
-function waterTooltipHtml(w, imgUrl){
+function galleryHtml(imgUrls){
+  if(!imgUrls || !imgUrls.length) return '';
+  const slides = imgUrls.map(u => `<img class="popup-photo" src="${u}" loading="lazy">`).join('');
+  const arrows = imgUrls.length > 1
+    ? `<button type="button" class="gallery-arrow prev" aria-label="Previous photo" onclick="this.closest('.popup-gallery').querySelector('.gallery-track').scrollBy({left:-270,behavior:'smooth'})">&#8249;</button>
+       <button type="button" class="gallery-arrow next" aria-label="Next photo" onclick="this.closest('.popup-gallery').querySelector('.gallery-track').scrollBy({left:270,behavior:'smooth'})">&#8250;</button>`
+    : '';
+  const dots = imgUrls.length > 1
+    ? `<div class="gallery-dots">${imgUrls.map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
+    : '';
+  return `<div class="popup-gallery"><div class="gallery-track">${slides}</div>${arrows}${dots}</div>`;
+}
+
+function fmtLeg(meters, seconds){
+  const mi = Math.round(meters / 1609.344);
+  const totalMin = Math.round(seconds / 60);
+  const h = Math.floor(totalMin / 60), m = totalMin % 60;
+  return `${mi.toLocaleString()} mi / ${h} hr${m ? ' ' + m + ' min' : ''}`;
+}
+
+function popupHtml(s, idx, imgUrls){
+  // Prefer live Google Directions figures (shown in blue); fall back to the baked-in estimates.
+  const fromVal = legFrom[idx] || s.from;
+  const toVal = legTo[idx] || s.to;
+  const fromLive = legFrom[idx] ? ' live' : '';
+  const toLive = legTo[idx] ? ' live' : '';
+  const fromRow = fromVal ? `<div><span class="stat-lbl">From last stop</span><span class="stat-val${fromLive}">${fromVal}</span></div>` : `<div><span class="stat-lbl">From last stop</span><span class="stat-val">— start —</span></div>`;
+  const toRow = toVal ? `<div><span class="stat-lbl">To next stop</span><span class="stat-val${toLive}">${toVal}</span></div>` : `<div><span class="stat-lbl">To next stop</span><span class="stat-val">— trip end —</span></div>`;
+  const nightsLabel = s.nights === 0 ? "Pass through" : (s.nights === 1 ? "1 night" : `${s.nights} nights`);
+  const actItems = s.activities.map(a => `<li>${a}</li>`).join('');
+  return `<div class="popup-content">
+    ${galleryHtml(imgUrls)}
+    <div class="popup-body">
+      <div class="popup-eyebrow">Stop ${idx+1} of ${stops.length}</div>
+      <div class="popup-title">${s.name}</div>
+      <div class="popup-dates">${s.dates} &middot; ${nightsLabel}</div>
+      <div class="popup-stats">
+        ${fromRow}
+        ${toRow}
+      </div>
+      <div class="popup-activities-lbl">Do</div>
+      <ul class="popup-activities">${actItems}</ul>
+    </div>
+  </div>`;
+}
+
+function hoverHtml(s, imgUrl){
+  const thumb = imgUrl ? `<img class="tooltip-thumb" src="${imgUrl}" alt="">` : '';
+  return `<div class="hover-card">${thumb}<span>${s.name}</span></div>`;
+}
+
+function waterHoverHtml(w, imgUrl){
   const photo = imgUrl ? `<img class="water-tip-photo" src="${imgUrl}" loading="lazy">` : '';
   const confidence = w.confidence && w.confidence !== 'verified'
     ? `<span class="water-tip-confidence">${w.confidence === 'likely' ? 'Likely — verify before trip' : 'Unverified — check before relying on it'}</span>`
     : '';
-  return `
+  return `<div class="water-hover">
     ${photo}
     <div class="water-tip-body">
       <div class="water-tip-name">${w.name}</div>
@@ -786,7 +770,7 @@ function waterTooltipHtml(w, imgUrl){
       ${confidence}
     </div>
     <div class="water-tip-hint">Click for Google Maps link</div>
-  `;
+  </div>`;
 }
 
 function waterPopupHtml(w, imgUrl){
@@ -795,7 +779,7 @@ function waterPopupHtml(w, imgUrl){
     ? `<div class="popup-dates">${w.confidence === 'likely' ? 'Likely real — verify before the trip' : 'Unverified — confirm on the ground before relying on it'}</div>`
     : '';
   const mapsUrl = `https://www.google.com/maps?q=${w.lat},${w.lng}`;
-  return `
+  return `<div class="popup-content">
     ${photoTag}
     <div class="popup-body">
       <div class="popup-eyebrow">RV water fill &middot; not a trip stop</div>
@@ -809,42 +793,297 @@ function waterPopupHtml(w, imgUrl){
       </ul>
       <a class="water-popup-link" href="${mapsUrl}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
     </div>
-  `;
+  </div>`;
 }
 
-waterStops.forEach(w => {
-  const marker = L.circleMarker([w.lat, w.lng], {
-    radius:6, weight:1.5, color:'#fff', fillColor:'#2E75B6', fillOpacity:0.95
+// Fetch a few representative photos for each stop from Wikipedia's public REST API
+// (CORS-enabled, no key required). Falls back to a single summary thumbnail, then gracefully to none.
+async function loadStopImages(title){
+  try{
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/media-list/${title}`);
+    if(res.ok){
+      const data = await res.json();
+      const imgs = (data.items || [])
+        .filter(it => it.type === 'image' && it.srcset && it.srcset.length && !/\.svg$/i.test(it.title || ''))
+        .map(it => {
+          const src = it.srcset[it.srcset.length - 1].src;
+          return src.startsWith('//') ? `https:${src}` : src;
+        });
+      if(imgs.length) return imgs.slice(0, 8);
+    }
+  }catch(e){ /* fall through to summary thumbnail */ }
+  try{
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
+    if(res.ok){
+      const data = await res.json();
+      if(data.thumbnail && data.thumbnail.source) return [data.thumbnail.source];
+    }
+  }catch(e){ /* no image available */ }
+  return [];
+}
+
+// ---------- API key check + setup overlay ----------
+
+function keyLooksMissing(){
+  return !GOOGLE_MAPS_API_KEY || /^PASTE/.test(GOOGLE_MAPS_API_KEY);
+}
+
+function showSetupOverlay(authFailed){
+  if(document.querySelector('.setup-overlay')) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'setup-overlay';
+  overlay.innerHTML = `
+    <div class="setup-card">
+      <h2>${authFailed ? 'Google Maps rejected the API key' : 'One-time setup: Google Maps API key'}</h2>
+      <p>${authFailed
+        ? 'The key in <code>index.html</code> was rejected. Check that billing is enabled on the Google Cloud project, both APIs below are enabled, and the referrer restriction matches this site.'
+        : 'This map uses Google Maps and its Directions service to compute real driving times and distances for all 29 stops. It needs a (free-tier) API key:'}</p>
+      <ol>
+        <li>Go to <code>console.cloud.google.com</code> → create or pick a project (billing must be enabled; a personal site stays comfortably inside the free monthly usage).</li>
+        <li>Enable <strong>Maps JavaScript API</strong> and <strong>Directions API</strong> (APIs &amp; Services → Library).</li>
+        <li>Create an API key (APIs &amp; Services → Credentials) and restrict it to HTTP referrers: <code>https://zahickey.github.io/*</code> — add <code>http://localhost:*</code> for local testing.</li>
+        <li>Paste the key into <code>index.html</code> at <code>GOOGLE_MAPS_API_KEY</code> near the top of the script.</li>
+      </ol>
+      <p class="note">Full walkthrough in README.md. Serve locally with <code>python3 -m http.server</code> — referrer-restricted keys don't work from file:// URLs.</p>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 12000);
+}
+
+// Called by the Maps JS API on invalid key / billing problems.
+window.gm_authFailure = () => showSetupOverlay(true);
+
+// ---------- Map ----------
+
+async function initMap(){
+  if(keyLooksMissing()){
+    showSetupOverlay(false);
+    document.getElementById('route-summary').innerHTML =
+      'Route: needs API key<span class="src">via Google Directions</span>';
+    return;
+  }
+
+  // Official Google Maps dynamic-library bootstrap loader.
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+    key: GOOGLE_MAPS_API_KEY,
+    v: "weekly"
   });
-  marker.bindTooltip(waterTooltipHtml(w, null), {
-    className:'water-tooltip', direction:'top', offset:[0,-8]
+
+  const { Map, InfoWindow } = await google.maps.importLibrary("maps");
+  const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
+  const { DirectionsService, DirectionsRenderer } = await google.maps.importLibrary("routes");
+
+  const map = new Map(document.getElementById('map'), {
+    center: { lat: 48, lng: -122 },
+    zoom: 5,
+    mapId: "DEMO_MAP_ID",   // required for AdvancedMarkerElement; swap for your own Map ID if you create one
+    streetViewControl: false,
+    mapTypeControl: true,
+    fullscreenControl: true
   });
-  marker.bindPopup(waterPopupHtml(w, null));
-  marker.addTo(waterLayer);
-  if(w.wiki){
-    loadStopImages(w.wiki).then(urls => {
-      if(!urls.length) return;
-      marker.setTooltipContent(waterTooltipHtml(w, urls[0]));
-      marker.setPopupContent(waterPopupHtml(w, urls[0]));
+
+  const bounds = new google.maps.LatLngBounds();
+  stops.forEach(s => bounds.extend({ lat: s.lat, lng: s.lng }));
+  map.fitBounds(bounds, 40);
+
+  // One shared hover card + one persistent click info window at a time
+  const hoverIW = new InfoWindow({ disableAutoPan: true, headerDisabled: true });
+  const clickIW = new InfoWindow();
+
+  const stopMarkers = [];
+  const stopImages = stops.map(() => []);
+  let stopsVisible = true;
+
+  stops.forEach((s, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'stop-badge-wrap';
+    wrap.innerHTML = `<div class="stop-badge" style="background:${colors[s.type] || '#555'};"><span>${idx+1}</span></div>`;
+    const marker = new AdvancedMarkerElement({
+      map,
+      position: { lat: s.lat, lng: s.lng },
+      content: wrap,
+      title: s.name,
+      zIndex: 100 + idx
+    });
+    marker.addListener('gmp-click', () => {
+      hoverIW.close();
+      clickIW.setContent(popupHtml(s, idx, stopImages[idx]));
+      clickIW.open({ map, anchor: marker });
+    });
+    wrap.addEventListener('mouseenter', () => {
+      hoverIW.setContent(hoverHtml(s, stopImages[idx][0] || null));
+      hoverIW.open({ map, anchor: marker });
+    });
+    wrap.addEventListener('mouseleave', () => hoverIW.close());
+    stopMarkers.push(marker);
+  });
+
+  const stopsToggle = document.getElementById('stops-toggle');
+  function setStopsVisible(visible){
+    stopsVisible = visible;
+    stopsToggle.classList.toggle('active', stopsVisible);
+    stopsToggle.setAttribute('aria-pressed', String(stopsVisible));
+    stopsToggle.querySelector('.sub').textContent = stopsVisible ? 'click to hide' : 'click to show';
+    stopMarkers.forEach(m => m.map = stopsVisible ? map : null);
+    if(!stopsVisible) clickIW.close();
+  }
+  stopsToggle.addEventListener('click', () => setStopsVisible(!stopsVisible));
+  stopsToggle.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setStopsVisible(!stopsVisible); }
+  });
+
+  // Sync the gallery dots to whichever photo is scrolled into view,
+  // for whichever info window is currently open (capture-phase scroll).
+  document.addEventListener('scroll', (e) => {
+    const track = e.target;
+    if(!(track instanceof Element) || !track.classList.contains('gallery-track')) return;
+    const gallery = track.closest('.popup-gallery');
+    const dots = gallery ? gallery.querySelectorAll('.gallery-dots .dot') : [];
+    if(!dots.length) return;
+    const idx = Math.round(track.scrollLeft / track.clientWidth);
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }, true);
+
+  stops.forEach((s, idx) => {
+    loadStopImages(s.wiki).then(urls => { stopImages[idx] = urls; });
+  });
+
+  // ---------- The route: Google Directions over all 29 stops ----------
+  // Google caps one request at 25 waypoints, so the loop is routed in two
+  // chained halves split at the Hyder turnaround, then the legs are stitched
+  // back together (legs[i] = stop i → stop i+1 across both halves).
+
+  const directionsService = new DirectionsService();
+  const summaryEl = document.getElementById('route-summary');
+
+  function routeSegment(startIdx, endIdx){
+    return directionsService.route({
+      origin: { lat: stops[startIdx].lat, lng: stops[startIdx].lng },
+      destination: { lat: stops[endIdx].lat, lng: stops[endIdx].lng },
+      waypoints: stops.slice(startIdx + 1, endIdx).map(s => ({ location: { lat: s.lat, lng: s.lng }, stopover: true })),
+      optimizeWaypoints: false,   // itinerary order is fixed
+      travelMode: google.maps.TravelMode.DRIVING,
+      unitSystem: google.maps.UnitSystem.IMPERIAL
     });
   }
-});
 
-const waterToggle = document.getElementById('water-toggle');
-function setWaterVisible(visible){
-  waterVisible = visible;
-  waterToggle.classList.toggle('active', waterVisible);
-  waterToggle.setAttribute('aria-pressed', String(waterVisible));
-  waterToggle.querySelector('.sub').textContent = waterVisible ? 'click to hide' : 'click to show';
-  if(waterVisible){ waterLayer.addTo(map); } else { map.removeLayer(waterLayer); }
+  // OSRM fallback (free public road router) so the map still shows real roads
+  // if the Directions API is unavailable — times then stay as the baked-in estimates.
+  async function drawOsrmFallback(){
+    showToast('Google Directions failed (is the Directions API enabled for this key?). Falling back to OSRM road lines and saved estimates.');
+    summaryEl.innerHTML = 'Route: ~5,641 mi &middot; ~130 hr driving<span class="src">estimates — Google Directions unavailable</span>';
+    for(let i = 0; i < stops.length - 1; i++){
+      const a = stops[i], b = stops[i+1];
+      try{
+        const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if(!res.ok) throw new Error('routing request failed');
+        const data = await res.json();
+        const coords = data.routes?.[0]?.geometry?.coordinates;
+        if(!coords || !coords.length) throw new Error('no route geometry');
+        new google.maps.Polyline({
+          map, path: coords.map(c => ({ lat: c[1], lng: c[0] })),
+          strokeColor: '#C1502E', strokeWeight: 3, strokeOpacity: 0.85
+        });
+      }catch(e){
+        new google.maps.Polyline({
+          map, path: [{ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng }],
+          geodesic: true, strokeOpacity: 0,
+          icons: [{ icon: { path: 'M 0,-1 0,1', strokeColor: '#C1502E', strokeOpacity: 0.85, scale: 3 }, offset: '0', repeat: '12px' }]
+        });
+      }
+    }
+  }
+
+  try{
+    const [north, south] = await Promise.all([
+      routeSegment(0, TURNAROUND_IDX),
+      routeSegment(TURNAROUND_IDX, stops.length - 1)
+    ]);
+
+    [north, south].forEach(result => {
+      new DirectionsRenderer({
+        map,
+        directions: result,
+        suppressMarkers: true,
+        preserveViewport: true,
+        polylineOptions: { strokeColor: '#C1502E', strokeWeight: 3.5, strokeOpacity: 0.85 }
+      });
+    });
+
+    const legs = [...north.routes[0].legs, ...south.routes[0].legs];   // legs[i] = stop i → stop i+1
+    let totalMeters = 0, totalSeconds = 0;
+    legs.forEach((leg, i) => {
+      const formatted = fmtLeg(leg.distance.value, leg.duration.value);
+      legTo[i] = formatted;
+      legFrom[i+1] = formatted;
+      totalMeters += leg.distance.value;
+      totalSeconds += leg.duration.value;
+    });
+    const totalMi = Math.round(totalMeters / 1609.344);
+    const totalHr = Math.round(totalSeconds / 3600);
+    document.getElementById('stat-miles').textContent = totalMi.toLocaleString();
+    document.getElementById('stat-hours').textContent = totalHr;
+    summaryEl.innerHTML = `Route: ${totalMi.toLocaleString()} mi &middot; ~${totalHr} hr driving<span class="src">via Google Directions</span>`;
+  }catch(err){
+    console.error('Directions request failed:', err);
+    drawOsrmFallback();
+  }
+
+  // ---------- RV water-fill overlay ----------
+
+  const waterMarkers = [];
+  let waterVisible = false;
+
+  waterStops.forEach(w => {
+    const dot = document.createElement('div');
+    dot.className = 'water-badge';
+    const marker = new AdvancedMarkerElement({
+      map: null,
+      position: { lat: w.lat, lng: w.lng },
+      content: dot,
+      title: w.name,
+      zIndex: 50
+    });
+    let imgUrl = null;
+    if(w.wiki){
+      loadStopImages(w.wiki).then(urls => { if(urls.length) imgUrl = urls[0]; });
+    }
+    marker.addListener('gmp-click', () => {
+      hoverIW.close();
+      clickIW.setContent(waterPopupHtml(w, imgUrl));
+      clickIW.open({ map, anchor: marker });
+    });
+    dot.addEventListener('mouseenter', () => {
+      hoverIW.setContent(waterHoverHtml(w, imgUrl));
+      hoverIW.open({ map, anchor: marker });
+    });
+    dot.addEventListener('mouseleave', () => hoverIW.close());
+    waterMarkers.push(marker);
+  });
+
+  const waterToggle = document.getElementById('water-toggle');
+  function setWaterVisible(visible){
+    waterVisible = visible;
+    waterToggle.classList.toggle('active', waterVisible);
+    waterToggle.setAttribute('aria-pressed', String(waterVisible));
+    waterToggle.querySelector('.sub').textContent = waterVisible ? 'click to hide' : 'click to show';
+    waterMarkers.forEach(m => m.map = waterVisible ? map : null);
+  }
+  waterToggle.addEventListener('click', () => setWaterVisible(!waterVisible));
+  waterToggle.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setWaterVisible(!waterVisible); }
+  });
 }
-waterToggle.addEventListener('click', () => setWaterVisible(!waterVisible));
-waterToggle.addEventListener('keydown', (e) => {
-  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setWaterVisible(!waterVisible); }
-});
 
-const bounds = L.latLngBounds(latlngs);
-map.fitBounds(bounds, { padding:[40,40] });
+initMap();
 </script>
 
 </body>
